@@ -40,7 +40,7 @@ R
 and install __ncdf4__ and __parsedate__: 
 
 ```
-install.packages(c('ncdf4'), ('parsedate'))
+install.packages(c('ncdf4', 'parsedate'))
 ```
 
 # 4. Add this code. 
