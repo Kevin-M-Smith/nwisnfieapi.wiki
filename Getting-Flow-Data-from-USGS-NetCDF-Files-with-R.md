@@ -140,7 +140,7 @@ Remember the directory where you downloaded the data too?
 dir <- "~/usgs/"
 ```
 
-Make strings out of your start and end dates in YYYY-MM-DD HH:MM:SS format, like so: 
+Make strings out of your start and end dates in YYYY-MM-DD HH:MM:SS (__UTC / GMT__) format, like so: 
 ```
 begin <- "2015-06-12 22:16:18"
 end <- "2015-07-05 05:16:18"
