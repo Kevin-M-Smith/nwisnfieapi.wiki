@@ -10,7 +10,7 @@ Download national files using iCommands:
 
 ```
 icd /nfiehydroZone/home/public/usgs
-iget -rv usgs/national
+iget -rv national
 ```
 
 # 2. Install Dependencies
