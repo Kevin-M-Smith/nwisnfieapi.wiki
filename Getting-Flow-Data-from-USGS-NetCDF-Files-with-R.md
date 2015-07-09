@@ -48,6 +48,58 @@ install.packages(c('ncdf4', 'parsedate'))
 Add this bit of code to your script:
 
 ```
+.SelectFiles <- function(dir, begin_utc, end_utc){
+  begin_cst = parsedate::parse_iso_8601(begin_utc) - (6 * 3600)
+  begin_cst_day = base::as.Date(begin_cst, unit = "day")
+  
+  end_cst = parsedate::parse_iso_8601(end_utc) - (6 * 3600)
+  end_cst_day = base::as.Date(end_cst, unit = "day")
+  
+  dates <- seq(begin_cst_day, end_cst_day,  by = "day")
+  
+  dir_builder <- function(date){
+    paste0(dir, date, "/national_", date, ".nc") 
+  }
+  
+  return(unlist(lapply(dates, dir_builder)))
+}
+```
+
+```
+.GetFlowFromFileForStation <- function(file, stationid) {
+  
+  times <- NA
+  flows <- NA
+  
+  if (file.exists(file)) {
+    nc <- ncdf4::nc_open(filename = file)
+    stations <- ncdf4::ncvar_get(nc = nc, varid = "site_no")
+    times <- ncdf4::ncvar_get(nc = nc, varid = "time")
+    
+    if (stationid %in% stations){
+      matches <- which(stationid == stations)
+      
+      flows <- ncdf4::ncvar_get(nc = nc, varid = "v00060_value")[matches,]
+      
+      flows <- flows[rowSums(is.na(flows)) != ncol(flows), ]
+      
+      if(!is.null(dim(flows))){
+        flows <- flows[1, ]
+      }
+      
+    } else {
+      flows <- rep(NA, length(times))
+    }
+    
+    ncdf4::nc_close(nc = nc)
+    
+  } 
+  
+  return(cbind(times, flows))
+}
+```
+
+```
 GetFlowAtStation <- function(dir, station, begin_utc, end_utc, remove.na = TRUE) {
   
   files <- .SelectFiles(dir = dir, begin_utc = begin_utc, end_utc = end_utc)
@@ -81,54 +133,6 @@ GetFlowAtStation <- function(dir, station, begin_utc, end_utc, remove.na = TRUE)
   return(flows)
 }
 
-
-.GetFlowFromFileForStation <- function(file, stationid) {
-  
-  times <- NA
-  flows <- NA
-  
-  if (file.exists(file)) {
-    nc <- ncdf4::nc_open(filename = file)
-    stations <- ncdf4::ncvar_get(nc = nc, varid = "site_no")
-    times <- ncdf4::ncvar_get(nc = nc, varid = "time")
-    
-    if (stationid %in% stations){
-      matches <- which(stationid == stations)
-      
-      flows <- ncdf4::ncvar_get(nc = nc, varid = "v00060_value")[matches,]
-      
-      flows <- flows[rowSums(is.na(flows)) != ncol(flows), ]
-      
-      if(!is.null(dim(flows))){
-        flows <- flows[1, ]
-      }
-      
-    } else {
-      flows <- rep(NA, length(times))
-    }
-    
-    ncdf4::nc_close(nc = nc)
-    
-  } 
-  
-  return(cbind(times, flows))
-}
-
-.SelectFiles <- function(dir, begin_utc, end_utc){
-  begin_cst = parsedate::parse_iso_8601(begin_utc) - (6 * 3600)
-  begin_cst_day = base::as.Date(begin_cst, unit = "day")
-  
-  end_cst = parsedate::parse_iso_8601(end_utc) - (6 * 3600)
-  end_cst_day = base::as.Date(end_cst, unit = "day")
-  
-  dates <- seq(begin_cst_day, end_cst_day,  by = "day")
-  
-  dir_builder <- function(date){
-    paste0(dir, date, "/national_", date, ".nc") 
-  }
-  
-  return(unlist(lapply(dates, dir_builder)))
-}
 ```
 
 # 5. Set up your query...
