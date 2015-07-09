@@ -45,7 +45,7 @@ install.packages(c('ncdf4', 'parsedate'))
 
 # 4. Add this code. 
 
-Add this bit of code to your script:
+Add these bits of code to your script:
 
 ```
 .SelectFiles <- function(dir, begin_utc, end_utc){
