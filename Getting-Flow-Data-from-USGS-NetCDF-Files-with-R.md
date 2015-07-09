@@ -3,7 +3,7 @@
 Navigate to the directory on your local machine where you'd like to download the national files:
 
 ```
-cd ~/ && mkdir usgs
+cd ~/ && mkdir usgs && cd usgs
 ```
  
 Download national files using iCommands:
