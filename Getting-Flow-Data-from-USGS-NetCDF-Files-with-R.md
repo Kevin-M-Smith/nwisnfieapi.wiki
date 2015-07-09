@@ -137,7 +137,7 @@ Remember the directory where you downloaded the data too?
 
 (Keep the trailing slash...)
 ```
-dir <- "~/usgs/"
+dir <- "~/usgs/national/"
 ```
 
 Make strings out of your start and end dates in YYYY-MM-DD HH:MM:SS (__UTC / GMT__) format, like so: 
